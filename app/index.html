@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quantum-Safe Lab: break RSA, then fix it with ML-KEM</title>
+  <meta name="description" content="Interactive lab: check the AI RSA-2048 rumor against the facts, break small RSA keys live, see Shor's algorithm, and run a NIST ML-KEM post-quantum handshake in your browser." />
+  <meta property="og:title" content="Quantum-Safe Lab" />
+  <meta property="og:description" content="Break RSA, understand Shor's algorithm, and run the NIST post-quantum standard in your browser." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">Quantum-Safe Lab</a>
+    <nav class="chapters" aria-label="Chapters">
+      <a href="#rumor">1 Rumor</a>
+      <a href="#rsa">2 RSA</a>
+      <a href="#shor">3 Shor</a>
+      <a href="#harvest">4 Harvest</a>
+      <a href="#mlkem">5 ML-KEM</a>
+      <a href="#lattice">6 Lattices</a>
+      <a href="#deadlines">7 Deadlines</a>
+      <a href="#ask">8 Ask</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-overlay"></div>
+      <div class="hero-inner">
+        <h1>Did AI just break the lock on the internet?</h1>
+        <p class="hero-sub">The number behind you is a live RSA-2048 public key, 617 digits, made by your browser a moment ago. Let's find out what it would take to break it, and what replaces it.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#rumor">Start the lab</a>
+          <a class="btn ghost" href="#mlkem">Jump to the fix</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 RUMOR -->
+    <section id="rumor" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 1</p>
+        <h2>The rumor said RSA-2048 fell. The record says 896 bits.</h2>
+        <p class="lead">Every claim from the last two weeks, sorted by what actually backs it up.</p>
+
+        <div class="verdicts" id="verdicts"></div>
+
+        <div class="split">
+          <ol class="timeline" id="rumorTimeline"></ol>
+          <figure class="panel">
+            <figcaption>Largest RSA numbers ever factored in public</figcaption>
+            <svg id="recordChart" viewBox="0 0 560 360" role="img" aria-label="Chart of public RSA factoring records from 1994 to 2026, rising from 426 bits to 896 bits, with RSA-2048 far above."></svg>
+            <p class="note">Each extra bit roughly doubles the work for simple methods. The jump from 896 to 2048 bits is not 2x; for the best known classical method it is roughly 30 billion times more work.</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 RSA LAB -->
+    <section id="rsa" class="chapter alt">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 2</p>
+        <h2>RSA is safe only because multiplying is easy and un-multiplying is hard.</h2>
+        <p class="lead">Make a key, lock a message, then attack it like an adversary would. The key sizes here are tiny on purpose.</p>
+
+        <div class="steps">
+          <div class="step panel">
+            <h3><span class="num">1</span> Make a key pair</h3>
+            <label class="field">Key size
+              <select id="rsaBits">
+                <option value="32">32 bits</option>
+                <option value="48">48 bits</option>
+                <option value="56" selected>56 bits</option>
+                <option value="64">64 bits</option>
+                <option value="72">72 bits</option>
+                <option value="80">80 bits</option>
+                <option value="96">96 bits (seconds)</option>
+                <option value="104">104 bits (several seconds)</option>
+                <option value="112">112 bits (up to a minute or more)</option>
+              </select>
+            </label>
+            <button class="btn primary" id="rsaGen">Generate primes p and q</button>
+            <dl class="kv" id="rsaKey"></dl>
+          </div>
+
+          <div class="step panel">
+            <h3><span class="num">2</span> Lock a message with the public key</h3>
+            <label class="field">Message
+              <input id="rsaMsg" value="Wire $5,000 to account 4471" maxlength="60" />
+            </label>
+            <button class="btn" id="rsaEnc" disabled>Encrypt with (n, e)</button>
+            <div class="mono out" id="rsaCipher">Ciphertext appears here.</div>
+          </div>
+
+          <div class="step panel attack">
+            <h3><span class="num">3</span> Attack: find p and q from n alone</h3>
+            <p class="small">The attacker sees only n, e and the ciphertext. Pollard's rho algorithm runs in a background thread.</p>
+            <button class="btn danger" id="rsaAttack" disabled>Factor n and steal the key</button>
+            <div class="meter"><div id="rsaMeterBar"></div></div>
+            <div class="mono out" id="rsaAttackOut">Waiting.</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <figure class="panel">
+            <figcaption>Your attacks: time to factor by key size</figcaption>
+            <svg id="attackChart" viewBox="0 0 560 300" role="img" aria-label="Chart of the attack time for each key size you tried."></svg>
+            <p class="note">Run a few sizes. Each dot is one attack. Every 16 extra bits makes this attack about 16 times slower, and RSA-2048 has 1,936 more bits than the biggest option here.</p>
+          </figure>
+          <div class="panel scale">
+            <h3>Now scale it to RSA-2048</h3>
+            <div class="bignum" id="scaleOut">...</div>
+            <p class="note">Estimate using the general number field sieve, the best known classical method, scaled from the RSA-250 record (829 bits, about 2,700 CPU core-years in 2020). The universe is about 14 billion years old.</p>
+            <label class="field">Key size for estimate
+              <input type="range" id="scaleBits" min="512" max="4096" step="64" value="2048" />
+              <span id="scaleBitsLabel">2048 bits</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 SHOR -->
+    <section id="shor" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 3</p>
+        <h2>A quantum computer does not try every key. It finds a rhythm.</h2>
+        <p class="lead">Shor's algorithm turns factoring into finding how often a^x mod N repeats. That one step is what quantum hardware does fast.</p>
+
+        <div class="shor-controls panel">
+          <label class="field">Number to factor (N)
+            <select id="shorN"></select>
+          </label>
+          <label class="field">Random guess (a)
+            <input type="number" id="shorA" value="7" min="2" />
+          </label>
+          <button class="btn primary" id="shorRun">Run Shor's steps</button>
+        </div>
+
+        <div class="split">
+          <figure class="panel">
+            <figcaption>a^x mod N for x = 0, 1, 2 ...</figcaption>
+            <svg id="shorChart" viewBox="0 0 560 280" role="img" aria-label="Bar chart of the repeating sequence a to the x mod N."></svg>
+          </figure>
+          <ol class="shor-steps panel" id="shorSteps"></ol>
+        </div>
+
+        <div class="compare">
+          <div class="panel">
+            <h3>Here, with N = 3 digits</h3>
+            <p>Your laptop lists the sequence until it repeats. Instant.</p>
+          </div>
+          <div class="panel">
+            <h3>With N = 617 digits</h3>
+            <p>The period can be as long as N itself. Listing it classically never finishes. A quantum computer uses interference (the quantum Fourier transform) to read the period directly.</p>
+          </div>
+          <div class="panel">
+            <h3>What hardware it needs</h3>
+            <p>A 2025 estimate: under 1 million noisy physical qubits, running for under a week. Today's leading chips have around a hundred to a few thousand qubits, without the error correction this needs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 HARVEST -->
+    <section id="harvest" class="chapter alt">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 4</p>
+        <h2>The attack can start today. The decryption happens later.</h2>
+        <p class="lead">Harvest now, decrypt later: record encrypted traffic now, store it, and open it once a quantum computer exists.</p>
+
+        <div class="harvest-scene panel" id="harvestScene">
+          <div class="actor">Alice</div>
+          <div class="wire"><div class="packets" id="packets"></div></div>
+          <div class="actor">Bob</div>
+          <div class="eve"><span>Recorder</span><span class="store" id="storeCount">0 packets stored</span></div>
+        </div>
+
+        <div class="split">
+          <div class="panel mosca">
+            <h3>Is your data at risk? Mosca's rule</h3>
+            <p class="small">If the years your data must stay secret, plus the years you need to migrate, is more than the years until a quantum computer, you are already late.</p>
+            <div class="presets" id="moscaPresets"></div>
+            <label class="field">x: years the data must stay secret <output id="xOut"></output>
+              <input type="range" id="mx" min="0" max="50" value="10" />
+            </label>
+            <label class="field">y: years to migrate your systems <output id="yOut"></output>
+              <input type="range" id="my" min="0" max="20" value="6" />
+            </label>
+            <label class="field">z: years until a quantum computer can break RSA <output id="zOut"></output>
+              <input type="range" id="mz" min="3" max="40" value="12" />
+            </label>
+          </div>
+          <figure class="panel">
+            <figcaption>x + y versus z</figcaption>
+            <svg id="moscaChart" viewBox="0 0 560 220" role="img" aria-label="Bar comparing secrecy plus migration time with time until a quantum computer."></svg>
+            <div class="verdict-box" id="moscaVerdict"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 ML-KEM -->
+    <section id="mlkem" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 5</p>
+        <h2>The fix is already a standard, and it runs in this tab.</h2>
+        <p class="lead">ML-KEM (NIST FIPS 203) lets two devices agree on a secret key. Below is the actual algorithm, not a simulation.</p>
+
+        <div class="tabs" role="tablist" id="kemTabs">
+          <button role="tab" data-mode="x25519">X25519 (today, classical)</button>
+          <button role="tab" data-mode="mlkem" aria-selected="true">ML-KEM-768</button>
+          <button role="tab" data-mode="hybrid">Hybrid: X25519 + ML-KEM</button>
+        </div>
+
+        <div class="handshake">
+          <div class="party panel">
+            <h3>Alice (your browser)</h3>
+            <div class="hs-step" id="hsA1"></div>
+            <div class="hs-step" id="hsA2"></div>
+          </div>
+          <div class="channel panel">
+            <h3>Public internet</h3>
+            <div class="hs-step" id="hsWire"></div>
+            <div class="hs-step" id="hsSeal"></div>
+          </div>
+          <div class="party panel">
+            <h3>Bob (a server)</h3>
+            <div class="hs-step" id="hsB1"></div>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">Secret message
+            <input id="kemMsg" value="Patient 2231: biopsy results negative" maxlength="120" />
+          </label>
+          <button class="btn primary" id="kemRun">Run handshake</button>
+        </div>
+        <div class="result-strip" id="kemResult"></div>
+
+        <div class="split">
+          <figure class="panel">
+            <figcaption>The cost of quantum safety: bytes on the wire</figcaption>
+            <div id="sizeBars" class="bars"></div>
+            <p class="note">Post-quantum keys and signatures are bigger. That is the main price, not speed.</p>
+          </figure>
+          <div class="panel sig">
+            <h3>Signatures: ML-DSA (FIPS 204)</h3>
+            <p class="small">Encryption hides data. Signatures prove who sent it. Sign a message, then change one character.</p>
+            <label class="field">Signed message
+              <input id="sigMsg" value="Release update v4.2.0" maxlength="80" />
+            </label>
+            <button class="btn" id="sigRun">Sign with ML-DSA-65</button>
+            <label class="field">What the receiver gets (edit to tamper)
+              <input id="sigCheck" value="" maxlength="80" disabled />
+            </label>
+            <div class="verdict-box" id="sigOut"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 LATTICE -->
+    <section id="lattice" class="chapter alt">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 6</p>
+        <h2>Why ML-KEM is hard to break: equations with a little noise.</h2>
+        <p class="lead">Without noise, these equations are school algebra. Add small random errors and nobody, classical or quantum, knows a fast way to recover the secret. This is learning with errors.</p>
+
+        <div class="split">
+          <div class="panel">
+            <h3>Public key: 8 noisy equations, 4 unknowns, mod 97</h3>
+            <div class="mono eqs" id="lweEqs"></div>
+            <div class="row">
+              <button class="btn" id="lweNew">New key</button>
+              <button class="btn" id="lweReveal">Reveal secret and noise</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Encrypt one bit</h3>
+            <div class="row">
+              <button class="btn primary" data-bit="0" id="lweEnc0">Encrypt 0</button>
+              <button class="btn primary" data-bit="1" id="lweEnc1">Encrypt 1</button>
+            </div>
+            <div class="dial-wrap">
+              <svg id="lweDial" viewBox="0 0 220 220" role="img" aria-label="Circle mod 97 showing where the decrypted value lands."></svg>
+              <div class="mono out" id="lweOut">Pick a bit.</div>
+            </div>
+            <label class="field">Noise size per equation: up to plus or minus <output id="noiseOut">1</output>
+              <input type="range" id="lweNoise" min="0" max="20" value="1" />
+            </label>
+            <div class="mono out" id="lweRate"></div>
+          </div>
+        </div>
+        <div class="panel context">
+          <h3>Where the 30 November papers fit</h3>
+          <p>ML-KEM uses a structured version of these lattices for speed. The new AI-assisted research found a quantum algorithm that is faster in theory against certain structured lattices, but reviewers estimated its cost against the standard parameter sets as astronomically far out of reach. That is why NIST also keeps backups on different math: SLH-DSA (hash-based) and HQC (code-based).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 DEADLINES -->
+    <section id="deadlines" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 7</p>
+        <h2>The clock is set by NIST and the NSA, not by rumors.</h2>
+        <p class="lead">Migration dates were fixed before the AI news. The news only made people read them.</p>
+        <ol class="deadline-track" id="deadlineTrack"></ol>
+        <div class="split">
+          <div class="panel">
+            <h3>If you build software</h3>
+            <ol class="checklist">
+              <li>List every place you use RSA, ECDSA, ECDH or DH (TLS, SSH, JWTs, code signing, VPNs).</li>
+              <li>Move TLS to 1.3 and turn on hybrid X25519MLKEM768 where your stack supports it.</li>
+              <li>Make algorithms swappable through config, not hard-coded.</li>
+              <li>Ask vendors for their ML-KEM and ML-DSA roadmap and dates.</li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h3>If you are a regular user</h3>
+            <ol class="checklist">
+              <li>Keep your browser, phone and messaging apps updated. Chrome, Firefox, iMessage and Signal already use hybrid post-quantum key exchange.</li>
+              <li>Do not trust screenshots claiming a break. Look for a factored number anyone can check.</li>
+              <li>Nothing about your passwords changed this week.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 ASK -->
+    <section id="ask" class="chapter alt">
+      <div class="wrap">
+        <p class="eyebrow">Chapter 8</p>
+        <h2>Still confused? Ask about any step.</h2>
+        <p class="lead">Answers come from Claude through this app's own server, using your API key from .env.</p>
+        <div class="panel ask">
+          <div class="presets" id="askPresets"></div>
+          <div class="row">
+            <input id="askQ" class="grow" placeholder="Type a question about RSA, quantum computers or ML-KEM" maxlength="600" />
+            <select id="askLevel" aria-label="Explanation level">
+              <option value="kid">Explain like I'm 12</option>
+              <option value="dev" selected>For developers</option>
+              <option value="expert">For security engineers</option>
+            </select>
+            <button class="btn primary" id="askGo">Ask</button>
+          </div>
+          <div class="answer" id="askOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="chapter">
+      <div class="wrap narrow">
+        <h2>Questions people ask</h2>
+        <div id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand">Quantum-Safe Lab</div>
+        <p class="small">An interactive lab that shows what the RSA-2048 rumor, Shor's algorithm and the NIST post-quantum standards mean, using working code.</p>
+        <a class="btn primary" href="#top">Back to the start</a>
+      </div>
+      <div>
+        <h4>Break it</h4>
+        <a href="#rumor">The rumor</a><a href="#rsa">RSA attack lab</a><a href="#shor">Shor's algorithm</a><a href="#harvest">Harvest now</a>
+      </div>
+      <div>
+        <h4>Fix it</h4>
+        <a href="#mlkem">ML-KEM handshake</a><a href="#mlkem">ML-DSA signatures</a><a href="#lattice">Learning with errors</a><a href="#deadlines">Deadlines</a>
+      </div>
+      <div>
+        <h4>Sources</h4>
+        <div id="sourceLinks"></div>
+      </div>
+    </div>
+    <div class="wrap fineprint">Facts current as of 4 December 2026. For teaching only: the RSA keys in this lab are deliberately weak.</div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

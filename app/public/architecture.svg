@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <rect width="1280" height="760" fill="#0b0c0e"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a9099"/></marker>
+  </defs>
+  <style>
+    .box{fill:#16191d;stroke:#2c3138;stroke-width:1.5}
+    .grp{fill:none;stroke:#2c3138;stroke-dasharray:6 6}
+    .t{fill:#eceef1;font-size:16px;font-weight:600}
+    .s{fill:#9aa0a8;font-size:13px}
+    .g{fill:#6b717a;font-size:13px;font-weight:600}
+    .ln{stroke:#8a9099;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    .acc{fill:#16223a;stroke:#4f8cff}
+    .ext{fill:#1d1a14;stroke:#d79b32}
+  </style>
+
+  <text x="40" y="48" fill="#eceef1" font-size="22" font-weight="650">Quantum-Safe Lab: architecture</text>
+
+  <!-- Browser -->
+  <rect class="grp" x="30" y="80" width="820" height="640" rx="14"/>
+  <text class="g" x="50" y="108">BROWSER (all crypto runs client-side)</text>
+
+  <rect class="box" x="50" y="125" width="780" height="70" rx="10"/>
+  <text class="t" x="70" y="155">index.html + main.js</text>
+  <text class="s" x="70" y="177">8 chapters, SVG charts, canvas hero, IntersectionObserver reveals</text>
+
+  <!-- libs row -->
+  <rect class="box" x="50" y="240" width="180" height="110" rx="10"/>
+  <text class="t" x="66" y="268">lib/rsa.js</text>
+  <text class="s" x="66" y="290">BigInt RSA keygen</text>
+  <text class="s" x="66" y="308">Miller-Rabin primes</text>
+  <text class="s" x="66" y="326">GNFS cost estimate</text>
+
+  <rect class="box" x="250" y="240" width="180" height="110" rx="10"/>
+  <text class="t" x="266" y="268">lib/shor.js</text>
+  <text class="s" x="266" y="290">a^x mod N period</text>
+  <text class="s" x="266" y="308">gcd to factors</text>
+
+  <rect class="box acc" x="450" y="240" width="180" height="110" rx="10"/>
+  <text class="t" x="466" y="268">lib/pqc.js</text>
+  <text class="s" x="466" y="290">ML-KEM-768 (FIPS 203)</text>
+  <text class="s" x="466" y="308">ML-DSA-65 (FIPS 204)</text>
+  <text class="s" x="466" y="326">X25519 + ML-KEM hybrid</text>
+
+  <rect class="box" x="650" y="240" width="180" height="110" rx="10"/>
+  <text class="t" x="666" y="268">lib/lwe.js</text>
+  <text class="s" x="666" y="290">toy LWE, n=4, q=97</text>
+  <text class="s" x="666" y="308">bit encrypt/decrypt</text>
+  <text class="s" x="666" y="326">noise vs error rate</text>
+
+  <path class="ln" d="M140,195 V240"/><path class="ln" d="M340,195 V240"/><path class="ln" d="M540,195 V240"/><path class="ln" d="M740,195 V240"/>
+
+  <!-- worker + deps -->
+  <rect class="box" x="50" y="400" width="180" height="90" rx="10"/>
+  <text class="t" x="66" y="428">Web Worker</text>
+  <text class="s" x="66" y="450">factor.worker.js</text>
+  <text class="s" x="66" y="468">Pollard rho (Brent)</text>
+  <path class="ln" d="M140,350 V400"/>
+
+  <rect class="box" x="450" y="400" width="180" height="90" rx="10"/>
+  <text class="t" x="466" y="428">@noble libraries</text>
+  <text class="s" x="466" y="450">post-quantum, curves</text>
+  <text class="s" x="466" y="468">hashes (HKDF-SHA256)</text>
+  <path class="ln" d="M540,350 V400"/>
+
+  <rect class="box" x="650" y="400" width="180" height="90" rx="10"/>
+  <text class="t" x="666" y="428">WebCrypto</text>
+  <text class="s" x="666" y="450">RSA-2048 keygen (hero)</text>
+  <text class="s" x="666" y="468">AES-256-GCM seal</text>
+  <path class="ln" d="M610,350 L690,400"/>
+
+  <rect class="box" x="250" y="400" width="180" height="90" rx="10"/>
+  <text class="t" x="266" y="428">data.js</text>
+  <text class="s" x="266" y="450">timeline, records,</text>
+  <text class="s" x="266" y="468">deadlines, FAQ, sources</text>
+
+  <!-- handshake flow -->
+  <rect class="box" x="50" y="540" width="780" height="160" rx="10"/>
+  <text class="t" x="70" y="568">Handshake data flow (chapter 5)</text>
+  <text class="s" x="70" y="600">keygen()</text>
+  <text class="s" x="70" y="618">pk 1184 B</text>
+  <path class="ln" d="M150,605 H230"/>
+  <text class="s" x="240" y="600">encapsulate(pk)</text>
+  <text class="s" x="240" y="618">ct 1088 B, ss 32 B</text>
+  <path class="ln" d="M370,605 H450"/>
+  <text class="s" x="460" y="600">decapsulate(ct, sk)</text>
+  <text class="s" x="460" y="618">ss 32 B (equal)</text>
+  <path class="ln" d="M600,605 H660"/>
+  <text class="s" x="670" y="600">HKDF to AES key</text>
+  <text class="s" x="670" y="618">AES-GCM message</text>
+  <text class="s" x="70" y="670">Keys are generated per click and discarded. Nothing leaves the browser except the Ask chapter's question text.</text>
+
+  <!-- Server -->
+  <rect class="grp" x="880" y="80" width="370" height="400" rx="14"/>
+  <text class="g" x="900" y="108">LOCAL NODE SERVER (Vite)</text>
+
+  <rect class="box" x="900" y="125" width="330" height="90" rx="10"/>
+  <text class="t" x="920" y="155">Vite dev / preview server</text>
+  <text class="s" x="920" y="177">serves static app on :5178</text>
+  <text class="s" x="920" y="195">plugin mounts POST /api/ask</text>
+
+  <rect class="box" x="900" y="255" width="330" height="110" rx="10"/>
+  <text class="t" x="920" y="285">server/ask.js</text>
+  <text class="s" x="920" y="307">reads ANTHROPIC_API_KEY from .env</text>
+  <text class="s" x="920" y="325">system prompt with dated facts</text>
+  <text class="s" x="920" y="343">streams text/plain back</text>
+  <path class="ln" d="M1065,215 V255"/>
+
+  <rect class="box" x="900" y="400" width="330" height="60" rx="10"/>
+  <text class="t" x="920" y="428">.env (never sent to browser)</text>
+  <text class="s" x="920" y="447">ANTHROPIC_API_KEY</text>
+  <path class="ln" d="M1065,400 V365"/>
+
+  <!-- External -->
+  <rect class="box ext" x="900" y="540" width="330" height="110" rx="10"/>
+  <text class="t" x="920" y="570">Claude API</text>
+  <text class="s" x="920" y="592">@anthropic-ai/sdk, messages.stream</text>
+  <text class="s" x="920" y="610">model claude-opus-5-5, effort low</text>
+  <text class="s" x="920" y="628">server-side fallback enabled</text>
+  <path class="ln" d="M1230,310 H1262 V595 H1232"/>
+
+  <!-- browser to server -->
+  <path class="ln" d="M830,160 H900"/>
+  <text class="s" x="836" y="150">fetch</text>
+</svg>
