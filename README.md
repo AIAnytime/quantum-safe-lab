@@ -2,6 +2,9 @@
 
 Interactive demo for the RSA-2048 rumor, Shor's algorithm, and NIST post-quantum crypto.
 
+- 📖 Blog: [Did AI Break RSA-2048? What Actually Happened](https://aianytime.net/blog/did-ai-break-rsa-2048)
+- 🎥 Video: [Did AI Just Break RSA-2048? I Tested It Live](https://www.youtube.com/watch?v=18P0y9SKcHQ)
+
 ## Architecture
 
 ![Architecture](architecture.png)
